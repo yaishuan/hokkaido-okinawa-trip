@@ -389,7 +389,7 @@ footer{border-top:3px solid var(--ink);text-align:center;padding:22px 16px 40px;
   </div>
   <div class="tabs" id="exp-tabs" role="tablist" aria-label="選擇記帳日期"></div>
   <div class="card" id="exp-panel" role="tabpanel">
-    <form class="exform" id="ex-form">
+    <form class="exform" id="ex-form" novalidate>
       <label class="f">分類
         <select id="ex-cat">
           <option>餐飲</option><option>交通</option><option>住宿</option><option>門票</option><option>購物</option><option>伴手禮</option><option>其他</option>
@@ -856,10 +856,10 @@ function openForm(title, sch, obj, cb) {
     if (type === 'chk') return `<label class="chk"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> ${label}</label>`;
     if (type === 'area') return `<label class="f" for="${id}">${label}<textarea id="${id}">${esc(v)}</textarea></label>`;
     if (type === 'sel') return `<label class="f" for="${id}">${label}<select id="${id}">${opts.map(([ov, ol]) => `<option value="${esc(ov)}" ${ov === v ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select></label>`;
-    const tp = type === 'date' ? 'date' : type === 'datetime-local' ? 'datetime-local' : type === 'url' ? 'url' : 'text';
-    return `<label class="f" for="${id}">${label}<input type="${tp}" id="${id}" value="${esc(v)}" autocomplete="off"></label>`;
+    const tp = type === 'date' ? 'date' : type === 'datetime-local' ? 'datetime-local' : 'text';
+    return `<label class="f" for="${id}">${label}<input type="${tp}" id="${id}" value="${esc(v)}" autocomplete="off"${type === 'url' ? ' inputmode="url" autocapitalize="off" spellcheck="false"' : ''}></label>`;
   }).join('');
-  openModal(`<h3 id="mod-title">${esc(title)}</h3><form id="mf">${fields}
+  openModal(`<h3 id="mod-title">${esc(title)}</h3><form id="mf" novalidate>${fields}
     <p class="muted">還不確定的欄位可以留空或填「待確認」。</p>
     <div class="acts"><button type="button" data-act="close">取消</button><button type="submit" class="pri">儲存</button></div></form>`);
   $('#mf').addEventListener('submit', e => {
@@ -883,7 +883,9 @@ $('#ov').addEventListener('keydown', e => {
   if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); }
   else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
 });
-$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeModal(); });
+let downOnOv = false;
+$('#ov').addEventListener('pointerdown', e => { downOnOv = e.target.id === 'ov'; });
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov' && downOnOv && !$('#mf')) closeModal(); downOnOv = false; });
 
 /* ---------- actions ---------- */
 const arr = c => c === 'items' ? (curDay() ? curDay().items : []) : S[c];
